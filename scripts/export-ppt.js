@@ -27,15 +27,15 @@ const COLORS = {
 // macOS 기준 고품질 기본 탑재 한글 폰트인 'Apple SD Gothic Neo'를 단일 지정하여 폰트 미설치 시에도 명품 렌더링 지원
 const getBestFont = (customFont) => {
   if (customFont === 'Montaser') {
-    return 'Arial';
+    return 'Montaser';
   }
   if (customFont === 'Jaso Sans') {
-    return 'Apple SD Gothic Neo';
+    return 'Jaso Sans';
   }
   if (customFont === 'Poppins') {
-    return 'Arial';
+    return 'Poppins';
   }
-  return 'Apple SD Gothic Neo';
+  return 'Noto Sans KR';
 };
 
 console.log('⚡ 물피도주 감지 서비스 PPT CLI 빌더를 시작합니다...');
@@ -45,6 +45,16 @@ slidesData.forEach((slideData) => {
   console.log(`▶ Slide ${slideData.id}: [${slideData.title || '표지/클로징'}] 빌딩 중...`);
   
   const slide = pptx.addSlide();
+  
+  // 한글 단어 잘림 방지(어절 단위 줄바꿈) 및 텍스트 래핑 일괄 주입을 위한 데코레이터
+  const originalAddText = slide.addText.bind(slide);
+  slide.addText = (text, options = {}) => {
+    return originalAddText(text, {
+      wrap: true,
+      lang: 'ko-KR',
+      ...options
+    });
+  };
   
   // 5-1. 모든 슬라이드 공통 프리미엄 다크 배경 설정
   slide.background = { fill: COLORS.bgDark };
